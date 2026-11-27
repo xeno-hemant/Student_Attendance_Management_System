@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Attendly — Student Attendance</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+<aside class="sidebar" id="sidebar">
+  <div class="brand"><div class="brand-mark">A</div><div>Attendly<small>ACADEMIC MANAGEMENT</small></div></div>
+  <div class="nav-label">WORKSPACE</div>
+  <nav class="nav">
+    <button class="active" data-view="dashboard"><span class="nav-icon">▦</span>Overview</button>
+    <button data-view="attendance"><span class="nav-icon">✓</span>Attendance</button>
+    <button data-view="students"><span class="nav-icon">♙</span>Students</button>
+    <button data-view="reports"><span class="nav-icon">▤</span>Reports</button>
+  </nav>
+  <div class="sidebar-bottom">Attendly v1.0 · Local workspace<br>Data is saved in this browser.</div>
+</aside>
+<main class="main">
+<header class="topbar">
+  <div style="display:flex;align-items:center;gap:13px"><button class="mobile-menu" id="mobileMenu">☰</button><div class="crumb">Workspace&nbsp; / &nbsp;<strong id="crumb">Overview</strong></div></div>
+  <div class="top-actions"><span class="today" id="topDate"></span><div class="avatar">AD</div></div>
+</header>
+<div class="content">
+<section class="view active" id="dashboard">
+  <div class="page-head"><div><h1>Overview</h1><p class="subtitle">A clear view of today's attendance and your student records.</p></div><div class="actions"><button class="btn" onclick="exportCSV()">↓ Export data</button><button class="btn primary" onclick="openStudentModal()">＋ Add student</button></div></div>
+  <div class="stats">
+    <div class="stat"><div class="stat-top">Total students <span class="stat-icon" style="background:#edf2ff;color:#356ae6">♙</span></div><div class="stat-value" id="totalStat">0</div><div class="stat-note">Across all registered classes</div></div>
+    <div class="stat"><div class="stat-top">Present today <span class="stat-icon" style="background:#e8f6ef;color:#16845b">✓</span></div><div class="stat-value" id="presentStat">0</div><div class="stat-note">Marked present for selected date</div></div>
+    <div class="stat"><div class="stat-top">Absent today <span class="stat-icon" style="background:#fff0f0;color:#d34b52">×</span></div><div class="stat-value" id="absentStat">0</div><div class="stat-note">Requires follow-up</div></div>
+    <div class="stat"><div class="stat-top">Attendance rate <span class="stat-icon" style="background:#fff5df;color:#a96b0c">◷</span></div><div class="stat-value" id="rateStat">—</div><div class="stat-note">Present ÷ marked students</div></div>
+  </div>
+  <div class="split">
+    <div class="panel"><div class="panel-head"><div><div class="panel-title">Today's attendance</div><div class="panel-sub" id="dashDateLabel">Daily attendance summary</div></div><button class="btn small" onclick="showView('attendance')">Manage attendance →</button></div>
+      <div class="panel-body"><div class="legend"><span><i style="background:#16845b"></i>Present</span><span><i style="background:#d34b52"></i>Absent</span><span><i style="background:#d99a2b"></i>Late</span><span><i style="background:#8a6bd0"></i>Leave</span></div><div id="distribution"></div><div class="notice" id="dashNotice" style="margin-top:18px">Start by adding students, then record their attendance for the day.</div></div>
+    </div>
+    <div class="panel"><div class="panel-head"><div><div class="panel-title">Recent activity</div><div class="panel-sub">Latest attendance updates</div></div></div><div id="recentActivity"></div></div>
+  </div>
+  <div class="panel"><div class="panel-head"><div><div class="panel-title">Recently added students</div><div class="panel-sub">Your latest student records</div></div><button class="btn small" onclick="showView('students')">View all →</button></div><div class="table-wrap"><table><thead><tr><th>Student</th><th>Roll number</th><th>Class</th><th>Contact</th></tr></thead><tbody id="recentStudents"></tbody></table></div></div>
+</section>
+
+<section class="view" id="attendance">
+  <div class="page-head"><div><h1>Attendance</h1><p class="subtitle">Record and review student attendance by date.</p></div><div class="actions"><button class="btn" onclick="markAll('Present')">Mark all present</button><button class="btn primary" onclick="saveAttendance()">Save attendance</button></div></div>
+  <div class="panel"><div class="panel-head"><div><div class="panel-title">Attendance register</div><div class="panel-sub">Choose a date and class, then update each student's status.</div></div><div class="toolbar"><input class="field" type="date" id="attendanceDate"><select class="field" id="attendanceClass"><option value="">All classes</option></select></div></div>
+    <div class="panel-head" style="border-top:1px solid var(--line);border-bottom:0"><div class="toolbar"><input class="field search" id="attendanceSearch" placeholder="Search name or roll number..."></div><div class="legend"><span id="markedCount">0 marked</span></div></div>
+    <div class="table-wrap"><table><thead><tr><th>Student</th><th>Roll number</th><th>Class</th><th>Attendance status</th></tr></thead><tbody id="attendanceRows"></tbody></table></div>
+  </div>
+  <div class="notice">Attendance is stored per student and date. Changes are kept in this browser after you select <b>Save attendance</b>.</div>
+</section>
+
+<section class="view" id="students">
+  <div class="page-head"><div><h1>Students</h1><p class="subtitle">Maintain your student directory and academic details.</p></div><div class="actions"><button class="btn" onclick="exportCSV()">↓ Export CSV</button><button class="btn primary" onclick="openStudentModal()">＋ Add student</button></div></div>
+  <div class="panel"><div class="panel-head"><div><div class="panel-title">Student directory</div><div class="panel-sub" id="studentCountLabel">0 records</div></div><div class="toolbar"><input class="field search" id="studentSearch" placeholder="Search students..."><select class="field" id="studentClass"><option value="">All classes</option></select></div></div>
+    <div class="table-wrap"><table><thead><tr><th>Student</th><th>Roll number</th><th>Class / section</th><th>Phone</th><th>Attendance</th><th>Actions</th></tr></thead><tbody id="studentRows"></tbody></table></div>
+  </div>
+</section>
+
+<section class="view" id="reports">
+  <div class="page-head"><div><h1>Reports</h1><p class="subtitle">Review attendance performance over a selected period.</p></div><div class="actions"><button class="btn primary" onclick="exportReport()">↓ Export report</button></div></div>
+  <div class="panel"><div class="panel-head"><div><div class="panel-title">Report filters</div><div class="panel-sub">Attendance summaries include Present, Absent, Late and Leave records.</div></div><div class="toolbar"><input class="field" type="date" id="reportFrom"><input class="field" type="date" id="reportTo"><select class="field" id="reportClass"><option value="">All classes</option></select></div></div>
+    <div class="stats" style="padding:17px 18px 0;margin-bottom:0"><div class="stat"><div class="stat-top">Sessions marked</div><div class="stat-value" id="reportSessions">0</div></div><div class="stat"><div class="stat-top">Present</div><div class="stat-value" id="reportPresent">0</div></div><div class="stat"><div class="stat-top">Absent</div><div class="stat-value" id="reportAbsent">0</div></div><div class="stat"><div class="stat-top">Overall rate</div><div class="stat-value" id="reportRate">—</div></div></div>
+    <div class="panel-body"><div class="panel-title" style="margin-bottom:12px">Student-wise summary</div><div class="table-wrap"><table><thead><tr><th>Student</th><th>Class</th><th>Present</th><th>Absent</th><th>Late</th><th>Leave</th><th>Attendance rate</th></tr></thead><tbody id="reportRows"></tbody></table></div></div>
+  </div>
+</section>
+</div>
+</main>
+</div>
+
+<div class="modal-backdrop" id="studentModal">
+<div class="modal"><div class="modal-head"><h2 id="modalTitle">Add student</h2><button class="close" onclick="closeStudentModal()">×</button></div>
+<form id="studentForm"><div class="modal-body"><div class="form-grid">
+  <div class="form-group full"><label>Full name *</label><input class="field" name="name" required placeholder="e.g. Aanya Sharma"></div>
+  <div class="form-group"><label>Roll number *</label><input class="field" name="roll" required placeholder="e.g. CSE-024"></div>
+  <div class="form-group"><label>Class / branch *</label><input class="field" name="className" required placeholder="e.g. CSE B1"></div>
+  <div class="form-group"><label>Semester</label><select class="field" name="semester"><option value="">Select semester</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></div>
+  <div class="form-group"><label>Phone number</label><input class="field" name="phone" type="tel" placeholder="Optional"></div>
+  <div class="form-group full"><label>Email address</label><input class="field" name="email" type="email" placeholder="Optional"></div>
+</div></div><div class="modal-foot"><button type="button" class="btn" onclick="closeStudentModal()">Cancel</button><button class="btn primary" type="submit">Save student</button></div></form>
+</div></div>
+<div class="toast" id="toast"></div>
+<script src="script.js"></script>
+</body>
+</html>
